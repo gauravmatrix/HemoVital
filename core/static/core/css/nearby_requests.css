@@ -1,0 +1,409 @@
+/* Modal Background - UNCHANGED */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Modal Content - SCROLLABLE BANAO */
+.modal-content {
+    background-color: white;
+    margin: 5% auto; /* Top margin reduce karo */
+    padding: 0;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 85vh; /* Maximum height set karo */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Important */
+}
+
+@keyframes slideIn {
+    from { 
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to { 
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Modal Header - UNCHANGED */
+.modal-content h3 {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+    margin: 0;
+    padding: 20px;
+    border-radius: 12px 12px 0 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    flex-shrink: 0; /* Header ko fixed rakho */
+}
+
+/* Form Styling - SCROLLABLE BANAO */
+#donorForm {
+    padding: 25px;
+    overflow-y: auto; /* Form ko scrollable banao */
+    flex: 1; /* Remaining space lelo */
+    max-height: calc(85vh - 80px); /* Calculate height */
+}
+
+/* Custom Scrollbar for Form */
+#donorForm::-webkit-scrollbar {
+    width: 6px;
+}
+
+#donorForm::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+#donorForm::-webkit-scrollbar-thumb {
+    background: #e74c3c;
+    border-radius: 10px;
+}
+
+#donorForm::-webkit-scrollbar-thumb:hover {
+    background: #c0392b;
+}
+
+/* Close Button - UNCHANGED */
+.close {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #666;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    z-index: 10; /* Ensure it stays on top */
+}
+
+.close:hover {
+    background-color: #f8f9fa;
+    color: #e74c3c;
+}
+
+/* Form Groups - UNCHANGED */
+#donorForm label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+#donorForm input[type="number"],
+#donorForm input[type="text"],
+#donorForm select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+#donorForm input[type="number"]:focus,
+#donorForm input[type="text"]:focus {
+    border-color: #e74c3c;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+    outline: none;
+}
+
+/* Checkbox Styling - UNCHANGED */
+#donorForm label[for] {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-weight: normal;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+}
+
+#donorForm label[for]:hover {
+    background-color: #f8f9fa;
+}
+
+#donorForm input[type="checkbox"] {
+    margin-top: 2px;
+    transform: scale(1.2);
+    accent-color: #e74c3c;
+}
+
+/* Submit Button - UNCHANGED */
+.btn-action.primary {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+    border: none;
+    padding: 14px 30px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+    flex-shrink: 0; /* Button ko fixed rakho */
+}
+
+.btn-action.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+}
+
+.btn-action.primary:active {
+    transform: translateY(0);
+}
+
+/* Responsive Design - UPDATE FOR MOBILE */
+@media (max-width: 768px) {
+    .modal-content {
+        margin: 2% auto; /* Mobile pe aur reduce karo */
+        width: 95%;
+        max-height: 90vh; /* Mobile pe zyada height */
+    }
+    
+    #donorForm {
+        padding: 20px;
+        max-height: calc(90vh - 70px); /* Mobile ke liye adjust */
+    }
+    
+    .modal-content h3 {
+        padding: 15px;
+        font-size: 1.2rem;
+    }
+}
+
+/* Error States - UNCHANGED */
+#donorForm input:invalid {
+    border-color: #e74c3c;
+}
+
+#donorForm input:valid {
+    border-color: #27ae60;
+}
+
+/* Loading State - UNCHANGED */
+.btn-action.primary.loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+/* Focus Styles - UNCHANGED */
+#donorForm input:focus,
+#donorForm select:focus {
+    outline: none;
+    border-color: #e74c3c;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+}
+.filter-card {
+    margin-bottom: 2rem;
+}
+
+.filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.filter-group {
+    flex: 1 1 200px; /* Flex grow, shrink, and base width */
+}
+
+.filter-group label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--text-dark);
+}
+.filter-group label i {
+    margin-right: 0.5rem;
+    color: var(--primary-red);
+}
+
+.control-input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    background: var(--off-white);
+}
+
+.btn-apply-filters {
+    padding: 0.8rem 2rem;
+    background: var(--primary-red);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition-base);
+    align-self: flex-end; /* Align with the bottom of the inputs */
+}
+
+.btn-apply-filters:hover {
+    background: var(--dark-red);
+}
+
+/* --- Requests List --- */
+.requests-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* --- Request Card (Reused from donor_dashboard.css, with minor tweaks) --- */
+.request-card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    transition: all var(--transition-base);
+}
+.request-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-red);
+    transform: translateY(-5px);
+}
+
+.request-card-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1.2rem;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--off-white);
+}
+.blood-group-tag {
+    background: var(--primary-red); color: white;
+    font-weight: 700; border-radius: 50%; width: 40px; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.urgency-level { font-weight: 600; font-size: 0.9rem; }
+.countdown-timer { margin-left: auto; font-size: 0.9rem; color: var(--text-light); white-space: nowrap; }
+
+.request-card.critical .request-card-header { background: rgba(220, 53, 69, 0.05); }
+.request-card.critical .urgency-level { color: #dc3545; }
+.request-card.urgent .request-card-header { background: rgba(255, 193, 7, 0.05); }
+.request-card.urgent .urgency-level { color: #ffc107; }
+
+.request-card-body { padding: 1.2rem; }
+.request-card-body p { margin: 0 0 0.8rem; color: var(--text-light); font-size: 0.95rem; }
+.request-card-body p:last-child { margin-bottom: 0; }
+.request-card-body p strong { color: var(--text-dark); }
+.request-card-body .hospital-info i { margin-right: 0.5rem; }
+
+.request-card-footer {
+    padding: 0.8rem 1.2rem;
+    background: var(--off-white);
+    display: flex; gap: 0.8rem;
+    flex-wrap: wrap;
+}
+.btn-action {
+    flex: 1; padding: 0.6rem 1rem; border: none; border-radius: var(--radius-md);
+    font-weight: 600; cursor: pointer; transition: all var(--transition-base);
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-width: 120px;
+}
+.btn-action.primary { background: var(--primary-red); color: white; }
+.btn-action.primary:hover { background: var(--dark-red); }
+.btn-action.secondary { background: white; border: 1px solid var(--border-color); color: var(--text-dark); }
+.btn-action.secondary:hover { background: #e9ecef; }
+.btn-action.tertiary { background: transparent; border: none; color: var(--text-light); }
+.btn-action.tertiary:hover { color: var(--text-dark); }
+
+
+/* --- Empty State --- */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+}
+.empty-state i {
+    font-size: 3.5rem;
+    color: #28a745;
+    opacity: 0.7;
+    margin-bottom: 1rem;
+}
+.empty-state h4 {
+    font-size: 1.3rem;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+}
+.empty-state p {
+    color: var(--text-light);
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+/* --- Pagination (Reused from donation_history.css) --- */
+.pagination-container {
+    padding: 2rem 1.5rem 0;
+    display: flex;
+    justify-content: center;
+}
+.pagination {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.page-item .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-dark);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all var(--transition-base);
+}
+.page-item.disabled .page-link {
+    color: var(--text-muted);
+    background: var(--off-white);
+    cursor: not-allowed;
+}
+.page-item:not(.disabled) .page-link:hover {
+    background: var(--primary-red);
+    color: white;
+    border-color: var(--primary-red);
+}
+.page-item.active .page-link {
+    background: var(--primary-red);
+    color: white;
+    border-color: var(--primary-red);
+}

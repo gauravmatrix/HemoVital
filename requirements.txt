@@ -1,0 +1,35 @@
+# Core Django
+Django==4.2.7
+djangorestframework==3.14.0  # For future APIs
+
+# Database (SQLite default; for PostgreSQL later)
+# psycopg2-binary==2.9.9  # Uncomment for PostgreSQL
+
+# Authentication & Security
+django-allauth==0.57.0  # For advanced auth (optional now)
+python-decouple==3.8  # For .env
+
+# Frontend/Forms/UI
+django-crispy-forms==2.1  # For form styling
+crispy-tailwind==0.5  # Tailwind integration
+Pillow==10.0.1  # For images
+
+# AI/ML (Basic)
+scikit-learn==1.3.2
+pandas==2.1.3
+numpy==1.25.2
+
+# Utilities
+requests==2.31.0
+django-extensions==3.2.3
+
+# Testing (Optional)
+pytest-django==4.7.0
+
+Django==4.2.7
+django-environ==0.10.0
+psycopg2-binary==2.9.7
+openai==0.28.1
+whitenoise==6.5.0
+gunicorn==21.2.0
+python-dotenv==1.0.0

@@ -1,0 +1,22 @@
+{% extends 'core/base.html' %}
+
+{% block title %}HemoVital - About{% endblock %}
+
+{% block content %}
+<div class="container mx-auto py-12 px-4 max-w-4xl">
+    <h1 class="text-4xl font-bold mb-8 text-gray-800">About HemoVital</h1>
+    <p class="text-lg mb-6 leading-relaxed">
+        HemoVital is a innovative platform designed to bridge the critical gap between blood donors and hospitals across India. 
+        Founded with the mission to save lives, we use cutting-edge technology like AI matching and real-time notifications to make blood donation seamless and impactful.
+    </p>
+    <p class="text-lg mb-6 leading-relaxed">
+        Our journey began in 2024, inspired by the urgent need for efficient blood supply chains. Join us in making a difference – one donation at a time.
+    </p>
+    <div class="text-center mt-8">
+        <a href="{% url 'home' %}" class="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600">Back to Home</a>
+        <a href="{% url 'contact' %}" class="bg-green-500 text-white px-6 py-2 rounded ml-4 hover:bg-green-600">Contact Us</a>
+    </div>
+</div>
+{% endblock %}
+
+

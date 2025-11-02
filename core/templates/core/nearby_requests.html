@@ -1,0 +1,191 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_title %}Nearby Requests - HemoVital{% endblock %}
+
+{% block extra_dashboard_css %}
+<link rel="stylesheet" href="{% static 'core/css/nearby_requests.css' %}">
+{% endblock %}
+
+{% block page_title %}Nearby Blood Requests{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="requests-list">
+    {% for request in requests %}
+    <div class="request-card">
+        <div class="request-card-header">
+            <h4>{{ request.blood_group }} Blood Needed</h4>
+            <span class="urgency {{ request.urgency|lower }}">{{ request.urgency }}</span>
+        </div>
+        <div class="request-card-body">
+            <p><strong>Patient:</strong> {{ request.patient_name }}, Age: {{ request.patient_age }}</p>
+            <p><strong>Hospital:</strong> {{ request.hospital.hospitalprofile.hospital_name }}, {{ request.hospital.hospitalprofile.city }}</p>
+            <p><strong>Units Required:</strong> {{ request.units_required }}</p>
+            <p><strong>Notes:</strong> {{ request.notes }}</p>
+        </div>
+        <div class="request-card-footer">
+            <button class="btn-action primary respond-btn" data-request-id="{{ request.id }}">
+                <i class="fas fa-check"></i> Respond Now
+            </button>
+            <button class="btn-action secondary"><i class="fas fa-map-marker-alt"></i> View Route</button>
+            <button class="btn-action tertiary not-available-btn" data-request-id="{{ request.id }}">
+                <i class="fas fa-times"></i> Not Available
+            </button>
+        </div>
+    </div>
+    {% empty %}
+    <div class="content-card">
+        <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <h4>All Clear!</h4>
+            <p>No active requests matching your blood group in your area.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Modal -->
+<!-- Modal -->
+<div id="donorModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>Confirm Your Donation</h3>
+        
+        <form method="POST" action="{% url 'core:nearby_requests' %}" id="donorForm">
+            {% csrf_token %}
+            <input type="hidden" name="request_id" id="modal_request_id">
+            
+            <!-- Age Field -->
+            <div class="form-group">
+                <label for="id_age" class="form-label">Current Age *</label>
+                <input type="number" 
+                       name="age" 
+                       id="id_age"
+                       class="form-control" 
+                       min="18" 
+                       max="65" 
+                       required
+                       value="{{ user.userprofile.get_age|default:'' }}">
+                {% if form.age.errors %}
+                    <div class="error-message">{{ form.age.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Weight Field -->
+            <div class="form-group">
+                <label for="id_weight" class="form-label">Current Weight (in Kgs) *</label>
+                <input type="number" 
+                       name="weight" 
+                       id="id_weight"
+                       class="form-control" 
+                       min="50" 
+                       required
+                       value="{{ user.userprofile.weight|default:'' }}">
+                {% if form.weight.errors %}
+                    <div class="error-message">{{ form.weight.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Disease Checkbox -->
+            <div class="form-check mb-3">
+                <input type="checkbox" 
+                       name="has_disease" 
+                       id="id_has_disease"
+                       class="form-check-input" 
+                       required>
+                <label class="form-check-label" for="id_has_disease">
+                    I confirm I am NOT suffering from any chronic diseases, infections, or medical conditions that prevent blood donation.
+                </label>
+                {% if form.has_disease.errors %}
+                    <div class="error-message">{{ form.has_disease.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Feeling Well Checkbox -->
+            <div class="form-check mb-3">
+                <input type="checkbox" 
+                       name="feeling_well" 
+                       id="id_feeling_well"
+                       class="form-check-input" 
+                       required>
+                <label class="form-check-label" for="id_feeling_well">
+                    I am feeling well and healthy today.
+                </label>
+                {% if form.feeling_well.errors %}
+                    <div class="error-message">{{ form.feeling_well.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Last Meal -->
+            <div class="form-group mb-3">
+                <label for="id_last_meal" class="form-label">When did you have your last meal? *</label>
+                <select name="last_meal" id="id_last_meal" class="form-control" required>
+                    <option value="">Select...</option>
+                    <option value="within_2_hours">Within 2 hours</option>
+                    <option value="2_4_hours">2-4 hours ago</option>
+                    <option value="more_than_4_hours">More than 4 hours ago</option>
+                </select>
+                {% if form.last_meal.errors %}
+                    <div class="error-message">{{ form.last_meal.errors }}</div>
+                {% endif %}
+            </div>
+            
+<!-- In your blood requests list -->
+<button onclick="openDonorModal({{ request.id }})" class="btn btn-success">
+    Respond to Request
+</button>        </form>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+
+    const modal = document.getElementById('donorModal');
+    const modalForm = document.getElementById('donorForm');
+    const modalClose = modal.querySelector('.close');
+
+    // Open modal on "Respond Now"
+    document.querySelectorAll('.respond-btn').forEach(btn=>{
+        btn.addEventListener('click', function(){
+            const requestId = this.dataset.requestId;
+            document.getElementById('modal_request_id').value = requestId;
+            modal.style.display = 'block';
+        });
+    });
+
+    // Close modal
+    modalClose.addEventListener('click', function(){ modal.style.display='none'; });
+    window.addEventListener('click', function(e){ if(e.target == modal) modal.style.display='none'; });
+
+    // AJAX submit
+    modalForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        const formData = new FormData(this);
+
+        fetch("{% url 'core:respond_to_request' %}", {
+            method: "POST",
+            body: formData,
+            credentials: 'same-origin'  // CSRF
+        })
+        .then(res => res.json())
+        .then(data => {
+            alert(data.message);
+            if(data.status === 'success'){
+                modal.style.display = 'none';
+                location.reload(); // refresh requests
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Something went wrong. Please try again.');
+        });
+    });
+
+});
+</script>
+
+{% endblock %}
+
+{% block extra_dashboard_js %}
+<script src="{% static 'core/js/nearby_requests.js' %}"></script>
+{% endblock %}

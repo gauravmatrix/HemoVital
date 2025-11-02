@@ -1,0 +1,417 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="HemoVital - Smart Blood Donation & Management System connecting donors, hospitals, and blood banks in real-time">
+    <meta name="keywords" content="blood donation, blood bank, hospital, donors, emergency blood">
+    <meta name="author" content="HemoVital">
+    
+    <title>{% block title %}HemoVital - Smart Blood Donation System{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    
+    <!-- Additional Page Styles -->
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <a href="/home/" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>HemoVital</span>
+            </a>
+            
+            <!-- Desktop Menu -->
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item">
+                    <a href="/home/" class="nav-link {% if request.path == '/' %}active{% endif %}">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/about/" class="nav-link {% if 'about' in request.path %}active{% endif %}">
+                        <i class="fas fa-info-circle"></i>
+                        <span>About</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/contact/" class="nav-link {% if 'contact' in request.path %}active{% endif %}">
+                        <i class="fas fa-envelope"></i>
+                        <span>Contact</span>
+                    </a>
+                </li>
+                
+                {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle">
+                            <i class="fas fa-user-circle"></i>
+                            <span>{{ user.username }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a href="/dashboard/" class="dropdown-link">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                    Dashboard
+                                </a>
+                            </li>
+                            <li>
+                                <a href="/donor/profile/" class="dropdown-link">
+                                    <i class="fas fa-user-edit"></i>
+                                    Profile
+                                </a>
+                            </li>
+                            <li class="dropdown-divider"></li>
+                            <li>
+                                <a href="/logout/" class="dropdown-link logout-link">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a href="/login/" class="nav-link">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Login</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/register/" class="btn-register">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Register</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+            
+            <!-- Mobile Menu Toggle -->
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Flash Messages -->
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible" role="alert">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                <span>{{ message }}</span>
+                <button type="button" class="close-alert" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- Page Content -->
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Floating Chatbot Launcher -->
+<div class="floating-chatbot">
+    <div class="chatbot-tooltip">Chat with HemoBot</div>
+    <button class="chatbot-btn" id="chatbotButton" title="Chat with HemoBot">
+        <i class="fas fa-robot"></i>
+    </button>
+</div>
+
+<!-- Styles -->
+<style>
+/* =============================
+   Floating Chatbot Button Styles
+   ============================= */
+.floating-chatbot {
+    position: fixed;
+    bottom: 90px;               /* Slightly above bottom edge */
+    right: 0.01px;                 /* Clean spacing from right edge */
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+/* Optional subtle float animation (for polish) */
+.floating-chatbot:hover {
+    transform: translateY(-3px);
+}
+
+/* Button Styling */
+.chatbot-btn {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #d32f2f, #c60404);
+    color: #fff;
+    border: none;
+    outline: none;
+    border-radius: 50%;
+    font-size: 1.7rem;
+    box-shadow: 0 8px 25px rgba(211, 47, 47, 0.4);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Icon Animation */
+.chatbot-btn i {
+    transition: transform 0.3s ease;
+}
+
+.chatbot-btn:hover i {
+    transform: rotate(15deg) scale(1.2);
+}
+
+/* Button Glow on Hover */
+.chatbot-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(rgba(255, 255, 255, 0.4), transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.chatbot-btn:hover::before {
+    opacity: 1;
+}
+
+/* Pulse Animation */
+@keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.6); }
+    70% { box-shadow: 0 0 0 18px rgba(211, 47, 47, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0); }
+}
+
+.chatbot-btn {
+    animation: pulseGlow 2.5s infinite;
+}
+
+/* Tooltip Styling */
+.chatbot-tooltip {
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+.floating-chatbot:hover .chatbot-tooltip {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .chatbot-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 1.4rem;
+    }
+    .chatbot-tooltip {
+        font-size: 0.75rem;
+    }
+}
+
+/* Responsive tweak for mobile */
+@media (max-width: 768px) {
+    .floating-chatbot {
+        bottom: 90px;
+        right: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .floating-chatbot {
+        bottom: 80px;
+        right: 12px;
+    }
+}
+</style>
+
+<!-- Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatbotButton = document.getElementById('chatbotButton');
+    if (chatbotButton) {
+        chatbotButton.addEventListener('click', function() {
+            // Redirect to chatbot page
+            window.location.href = '/chatbot/';
+        });
+    }
+});
+</script>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <!-- Footer Top -->
+            <div class="footer-top">
+                <!-- About Section -->
+                <div class="footer-section">
+                    <h3 class="footer-logo">
+                        <i class="fas fa-heartbeat"></i>
+                        HemoVital
+                    </h3>
+                    <p class="footer-description">
+                        Smart Blood Donation & Management System connecting donors, hospitals, and blood banks in real-time. Saving lives through technology.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="LinkedIn">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div class="footer-section">
+                    <h4 class="footer-title">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="/home/"><i class="fas fa-chevron-right"></i> Home</a></li>
+                        <li><a href="/about/"><i class="fas fa-chevron-right"></i> About Us</a></li>
+                        <li><a href="/contact/"><i class="fas fa-chevron-right"></i> Contact</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Blood Camps</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Services -->
+                <div class="footer-section">
+                    <h4 class="footer-title">Our Services</h4>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Donor Registration</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Blood Requests</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Stock Management</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Emergency Alerts</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Hospital Portal</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Contact Info -->
+                <div class="footer-section">
+                    <h4 class="footer-title">Contact Us</h4>
+                    <ul class="footer-contact">
+                        <li>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>123 Healthcare Street, Medical District, India</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-phone-alt"></i>
+                            <span>+91 9876543210</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-envelope"></i>
+                            <span>support@hemovital.com</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-clock"></i>
+                            <span>24/7 Emergency Support</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Footer Bottom -->
+            <div class="footer-bottom">
+                <div class="footer-bottom-content">
+                    <p class="copyright">
+                        &copy; 2024 <strong>HemoVital</strong>. All rights reserved. Made with <i class="fas fa-heart"></i> for saving lives.
+                    </p>
+                    <div class="footer-bottom-links">
+                        <a href="#">Privacy Policy</a>
+                        <span class="separator">|</span>
+                        <a href="#">Terms of Service</a>
+                        <span class="separator">|</span>
+                        <a href="#">Cookie Policy</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-to-top" id="scrollToTop" aria-label="Scroll to top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Custom JavaScript -->
+    <script src="{% static 'core/js/base.js' %}"></script>
+    
+    <!-- Additional Page Scripts -->
+    {% block extra_js %}{% endblock %}
+
+    <!-- Add this in your base.html head section -->
+<script>
+// Global utility functions
+function showLoading(button) {
+    const btnText = button.querySelector('.btn-text');
+    const btnSpinner = button.querySelector('.btn-spinner');
+    if (btnText && btnSpinner) {
+        btnText.style.display = 'none';
+        btnSpinner.style.display = 'inline-block';
+        button.disabled = true;
+    }
+}
+
+function hideLoading(button) {
+    const btnText = button.querySelector('.btn-text');
+    const btnSpinner = button.querySelector('.btn-spinner');
+    if (btnText && btnSpinner) {
+        btnText.style.display = 'inline-block';
+        btnSpinner.style.display = 'none';
+        button.disabled = false;
+    }
+}
+</script>
+
+</body>
+</html>

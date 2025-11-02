@@ -1,0 +1,199 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block dashboard_title %}Dashboard - HemoVital{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'core/images/favicon.ico' %}">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Dashboard Base CSS -->
+    <link rel="stylesheet" href="{% static 'core/css/dashboard_base.css' %}">
+
+    
+    <!-- Extra CSS for specific dashboard pages -->
+    {% block extra_dashboard_css %}{% endblock %}
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        <!-- ========================================== -->
+        <!-- Sidebar Navigation -->
+        <!-- ========================================== -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Sidebar Header -->
+            <div class="sidebar-header">
+                <a href="{% url 'core:home' %}" class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>HemoVital</span>
+                </a>
+                <button class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close sidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Sidebar Menu -->
+            <nav class="sidebar-nav">
+                {% if user.role == 'DONOR' %}
+                    <ul class="sidebar-menu">
+                        <li class="menu-header">Navigation</li>
+                        <li class="menu-item">
+                            <a href="{% url 'core:donor_dashboard' %}" class="menu-link active">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="{% url 'core:nearby_requests' %}" class="menu-link">
+                                <i class="fas fa-bell"></i>
+                                <span>Nearby Requests</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="{% url 'core:donation_history' %}" class="menu-link">
+                                <i class="fas fa-history"></i>
+                                <span>Donation History</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="{% url 'core:leaderboard' %}" class="menu-link">
+                                <i class="fas fa-trophy"></i>
+                                <span>Leaderboard</span>
+                            </a>
+                        </li>
+                        <li class="menu-header">Account</li>
+                        <li class="menu-item">
+                            <a href="{% url 'core:donor_profile' %}" class="menu-link">
+                                <i class="fas fa-user-circle"></i>
+                                <span>My Profile</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="{% url 'core:donor_settings' %}" class="menu-link">
+                                <i class="fas fa-cog"></i>
+                                <span>Settings</span>
+                            </a>
+                        </li>
+                    </ul>
+                {% elif user.role == 'HOSPITAL' %}
+                    <ul class="sidebar-menu">
+                        <li class="menu-header">Navigation</li>
+                        <li class="menu-item">
+                            <a href="{% url 'core:hospital_dashboard' %}" class="menu-link active">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/hospital/request/create/" class="menu-link">
+                                <i class="fas fa-notes-medical"></i>
+                                <span>Post Blood Request</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/hospital/request/manage/" class="menu-link">
+                                <i class="fas fa-tasks"></i>
+                                <span>Manage Requests</span>
+                            </a>
+                        </li>
+                        <li class="menu-item">
+                            <a href="/hospital/stock/" class="menu-link">
+                                <i class="fas fa-tint"></i>
+                                <span>Blood Stock</span>
+                            </a>
+                        </li>
+                        <li class="menu-header">Account</li>
+                         <li class="menu-item">
+                            <a href="/hospital/profile/" class="menu-link">
+                                <i class="fas fa-user-shield"></i>
+                                <span>Hospital Profile</span>
+                            </a>
+                        </li>
+                    </ul>
+                {% endif %}
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <a href="{% url 'core:logout' %}" class="menu-link logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ========================================== -->
+        <!-- Main Content Wrapper -->
+        <!-- ========================================== -->
+        <div class="main-wrapper">
+            <!-- Main Header (TOP NAVBAR) -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-label="Toggle sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">
+                        {% block page_title %}Dashboard{% endblock %}
+                    </h1>
+                </div>
+                <div class="header-right">
+                    <!-- Notifications Panel -->
+                    <div class="notification-wrapper">
+                        <button class="notification-btn" aria-label="Notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">3</span>
+                        </button>
+                    </div>
+
+                    <!-- Profile Menu -->
+                    <div class="user-profile-menu">
+                        <img src="{{ user.userprofile.profile_photo.url }}" alt="User Avatar" class="user-avatar" onerror="this.src='https://ui-avatars.com/api/?name={{ user.username|title }}&background=DC143C&color=fff'">
+                        <span class="user-name">{{ user.first_name|default:user.username }}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-area">
+                {% if messages %}
+                <div class="messages-container-dashboard">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}" role="alert">
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% block dashboard_content %}
+                <!-- Specific dashboard content (like from donor_dashboard.html) will be injected here -->
+                {% endblock %}
+            </main>
+        </div>
+    </div>
+    
+
+
+    <!-- Dashboard Base JS -->
+    <script src="{% static 'core/js/dashboard_base.js' %}"></script>
+
+    <!-- Extra JS for specific dashboard pages -->
+    {% block extra_dashboard_js %}{% endblock %}
+
+    <script src="{% static 'core/js/chatbot.js' %}"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,117 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_title %}Manage Requests - HemoVital{% endblock %}
+
+{% block extra_dashboard_css %}
+    <link rel="stylesheet" href="{% static 'core/css/hospital_manage_request.css' %}">
+{% endblock %}
+
+{% block page_title %}
+    Manage Blood Requests
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="content-card">
+    <div class="card-header-main">
+        <h3><i class="fas fa-tasks"></i> All Submitted Requests</h3>
+        <a href="{% url 'core:create_request' %}" class="btn-primary-header"><i class="fas fa-plus"></i> New Request</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Blood Group</th>
+                        <th>Urgency</th>
+                        <th>Status</th>
+                        <th>Date Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for request in requests %}
+                    <tr>
+                        <td><strong>{{ request.patient_name }}</strong><small>{{ request.patient_age }} years old</small></td>
+                        <td><span class="blood-group-tag">{{ request.blood_group }}</span></td>
+                        <td><span class="urgency-badge urgency-{{ request.urgency|lower }}">{{ request.urgency }}</span></td>
+                        <td>
+                            {% if request.is_active and request.expires_on > now %}
+                                <span class="status-badge status-active">Active</span>
+                            {% else %}
+                                <span class="status-badge status-inactive">Inactive/Fulfilled</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ request.created_at|date:"d M, Y, P" }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="#" class="btn-action-table view" title="View Details"><i class="fas fa-eye"></i></a>
+                                <a href="#" class="btn-action-table edit" title="Edit Request"><i class="fas fa-edit"></i></a>
+                                <a href="#" class="btn-action-table cancel" title="Cancel Request"><i class="fas fa-times-circle"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="fas fa-file-alt"></i>
+                                <h4>No Requests Found</h4>
+                                <p>You have not created any blood requests yet. Click "New Request" to get started.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        {% if is_paginated %}
+        <div class="pagination-container">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}"><i class="fas fa-chevron-left"></i></a></li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-left"></i></span></li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}"><i class="fas fa-chevron-right"></i></a></li>
+                {% else %}
+                     <li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-right"></i></span></li>
+                {% endif %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% for donation in donations %}
+<tr>
+    <td>{{ donation.donor.get_full_name }}</td>
+    <td>{{ donation.units }} Units</td>
+    <td>{{ donation.status }}</td>
+    <td>
+        {% if donation.status == 'Pending' %}
+        <button class="btn-confirm" data-id="{{ donation.id }}">Confirm</button>
+        <button class="btn-reject" data-id="{{ donation.id }}">Reject</button>
+        {% else %}
+        -
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}
+
+
+{% endblock %}
